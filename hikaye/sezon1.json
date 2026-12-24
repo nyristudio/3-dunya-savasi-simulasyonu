@@ -1,0 +1,59 @@
+{
+ "seri": "KOMUTA SENDE",
+ "alt_baslik": "3. Dünya Savaşı Simülasyonu",
+ "durum_notu": "Bu repo herkese açık. Sürpriz bozulmasın diye burada yalnızca yayınlanan bölümler durur; sonraki bölümler yazılınca ve yayın sırası gelince eklenir.",
+ "kural": "Her bölüm tek bir kararla biter. İki seçenek de önceden yazılıdır; oylama hangisini seçerse o bölüm çekilir. Yollar ayrılır, belirli bölümlerde birleşir ama verilen kararlar (bayraklar) hikâyede iz bırakır.",
+ "baslangic": {
+  "ordu": 62,
+  "ekonomi": 48,
+  "diplomasi": 55,
+  "moral": 71,
+  "asker": 0
+ },
+ "bolumler": {
+  "1": {
+   "ad": "03.47",
+   "birlesir": false,
+   "kanca": "Anne… hakkını helal et.",
+   "olay": "Karadeniz'de 23 denizcisiyle bir Türk gemisi susar. Aynı dakika dünyanın ışıkları söner. Kuzey ve Batı birbirini suçlar, iki donanma İstanbul Boğazı'na dayanır. Komuta masasında tek koltuk boştur: seninki.",
+   "merak": "Batan gemi radarda yeniden belirir, rotası İstanbul. Annenin telefonu çalar: Anne… ben geldim.",
+   "secenek": {
+    "A": {
+     "yazi": "KAPAT",
+     "anahtar": [
+      "kapat",
+      "kapatalım",
+      "kapansın"
+     ],
+     "etki": {
+      "moral": 12,
+      "ekonomi": -18
+     },
+     "bayrak": "bogaz_kapali",
+     "sonraki": "2A"
+    },
+    "B": {
+     "yazi": "AÇ",
+     "anahtar": [
+      "aç",
+      "açalım",
+      "açılsın"
+     ],
+     "etki": {
+      "diplomasi": 16,
+      "moral": -9
+     },
+     "bayrak": "bogaz_acik",
+     "sonraki": "2B"
+    }
+   }
+  }
+ },
+ "savas_yipranmasi": {
+  "ordu": -9,
+  "ekonomi": -4,
+  "diplomasi": -3,
+  "moral": -2
+ },
+ "savas_yipranmasi_notu": "Her bölümde göstergeler kendiliğinden erir. Orduyu ayakta tutan şey beğenilerdir: beğeni gelmezse ordu zayıflar."
+}

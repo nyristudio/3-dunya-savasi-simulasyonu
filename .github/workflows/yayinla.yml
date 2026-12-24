@@ -1,0 +1,36 @@
+name: Bölümü yayınla
+# Yalnızca KULLANICI_ONAYI dosyası olan ve yayin/hesap.json'da hesabı yazılı bölüm yayınlanır.
+on:
+  push:
+    branches: [main]
+    paths: ["videolar/**"]
+  workflow_dispatch:
+    inputs:
+      dene:
+        description: "Yalnızca bağlantıyı dene, hiçbir şey paylaşma"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Onaylı bölümü yayınla
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          DENE: ${{ inputs.dene && 'dene' || '' }}
+        run: python3 yayin/instagram_yukle.py $DENE
+      - name: Yayın kaydını yaz
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain videolar)" ]; then
+            git config user.name "komuta-motoru"; git config user.email "komuta-motoru@users.noreply.github.com"
+            git add videolar && git commit -m "Yayın kaydı [skip ci]"
+            for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
+          fi
