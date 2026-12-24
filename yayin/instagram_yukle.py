@@ -156,7 +156,12 @@ def main():
         kota = call("GET", f"{kimlik}/content_publishing_limit", soft=True, fields="quota_usage,config")
         if "error" in kota:
             sys.exit("Hesap doğru ama paylaşma izni yok: " + kota["error"][:200])
-        print("Paylaşma izni var. Hiçbir şey paylaşılmadı."); return f"bağlantı tamam: @{HEDEF}, paylaşma izni var"
+        b = call("GET", "debug_token", soft=True, input_token=TOKEN).get("data") or {}
+        yorum = "bilinmiyor" if not b.get("scopes") else "var" if any("manage_comments" in i for i in b["scopes"]) else "yok"
+        bitis = [t for t in (b.get("expires_at"), b.get("data_access_expires_at")) if t]
+        sure = "bilinmiyor" if "expires_at" not in b else time.strftime("%d.%m.%Y", time.gmtime(min(bitis))) if bitis else "süresiz"
+        ozet = f"bağlantı tamam: @{HEDEF}, paylaşma izni var, yorum okuma izni {yorum}, anahtar bitişi {sure}"
+        print(ozet, "| Hiçbir şey paylaşılmadı."); return ozet
     todo = sorted(d for d in glob.glob("videolar/*")
                   if os.path.exists(f"{d}/KULLANICI_ONAYI") and not os.path.exists(f"{d}/yayin.json"))
     if not todo:
