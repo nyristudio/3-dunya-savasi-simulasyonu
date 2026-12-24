@@ -6,6 +6,9 @@ on:
       karar:
         description: "Boş bırak: oylar karar verir. Eşitlikte A ya da B yaz."
         default: ""
+      ek:
+        description: "YouTube ve TikTok sayıları. Örnek: A=12,B=7,begeni=340,takipci=25"
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -24,9 +27,12 @@ jobs:
       - name: Kararı uygula, sonraki bölümün brifini yaz
         env:
           KARAR: ${{ github.event.inputs.karar }}
+          EK: ${{ github.event.inputs.ek }}
         run: |
-          E="$RUNNER_TEMP/etkilesim.json"  # takipçi adları repoya yazılmaz
-          case "$KARAR" in A|B|a|b) python3 motor/karar.py isle "$E" --karar "$KARAR";; *) python3 motor/karar.py isle "$E";; esac
+          set -- isle "$RUNNER_TEMP/etkilesim.json"  # takipçi adları repoya yazılmaz
+          case "$KARAR" in A|B|a|b) set -- "$@" --karar "$KARAR";; esac
+          if [ -n "$EK" ]; then set -- "$@" --ek "$EK"; fi
+          python3 motor/karar.py "$@"
       - name: Kaydet
         run: |
           git config user.name "komuta-motoru"; git config user.email "komuta-motoru@users.noreply.github.com"

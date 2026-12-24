@@ -1,7 +1,7 @@
 """python3 motor/test_karar.py  ->  oy sayımını, gösterge hesabını ve dallanmayı dener (uydurma 5 bölümlük hikâyeyle)."""
 import itertools, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from karar import HIKAYE, GOSTERGE, brif, isle, oku, oy, say, son, yeni_durum
+from karar import HIKAYE, GOSTERGE, brif, ekle, isle, oku, oy, say, son, yeni_durum
 h = oku(HIKAYE); s = h["bolumler"]["1"]["secenek"]
 for m, b in {"A": "A", "b": "B", "A!!!": "A", "kapat": "A", "KAPAT": "A", "Boğazı kapat reis": "A", "aç": "B", "AÇ gitsin": "B", "b bence": "B", "A - kapatalım": "A",
              "a bu ne güzel video olmuş": None, "kapat mı aç mı": None, "harika": None, "🇹🇷": None, "": None, "Ankara": None, "bravo": None}.items():
@@ -13,6 +13,10 @@ d, k, o = isle(h, yeni_durum(h), {"begeni": 900, "takipci": 1500, "yorumlar": [{
 assert (k, o, d["bolum"], d["asker"]) == ("A", {"A": 7, "B": 3}, "2A", 1500) and "yazılmadı" in brif(h, d)
 try: isle(h, d, {"karar": "A"}); raise AssertionError("yazılmamış bölüm yakalanmadı")
 except SystemExit as e: assert "yazılmadı" in str(e)
+e = ekle({"begeni": 10, "yorumlar": [{"username": "a", "text": "A"}]}, "A=2,b=9, begeni=340"); _, k, o = isle(h, yeni_durum(h), e)
+assert (k, o, e["begeni"]) == ("B", {"A": 3, "B": 9}, 350)   # YouTube ve TikTok oyları toplama katılır
+try: ekle({}, "C=5"); raise AssertionError("yanlış ek yakalanmadı")
+except SystemExit: pass
 def bol(n, x, y): return {"ad": n, "kanca": "k", "olay": "o", "merak": "m", "secenek": {"A": {"yazi": "A", "anahtar": ["sol"], "etki": {"ordu": 9, "ekonomi": -12}, "bayrak": n + "a", "sonraki": x}, "B": {"yazi": "B", "anahtar": ["sag"], "etki": {"diplomasi": 14, "moral": -6}, "bayrak": n + "b", "sonraki": y}}}
 u = dict(h, bolumler={"1": bol("1", "2A", "2B"), "2A": bol("2A", "3", "3"), "2B": bol("2B", "3", "3"), "3": bol("3", "4", "4"), "4": {"ad": "son", "kanca": "k", "olay": "o", "final": True, "sonlar": [
     {"ad": "çöküş", "kosul": {"ekonomi_en_fazla": 15}, "ozet": "."}, {"ad": "köprü", "kosul": {"bayrak": "3b", "diplomasi_en_az": 60}, "ozet": "."}, {"ad": "yalnız", "kosul": {}, "ozet": "."}]}})

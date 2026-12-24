@@ -156,11 +156,13 @@ def main():
         kota = call("GET", f"{kimlik}/content_publishing_limit", soft=True, fields="quota_usage,config")
         if "error" in kota:
             sys.exit("Hesap doğru ama paylaşma izni yok: " + kota["error"][:200])
-        b = call("GET", "debug_token", soft=True, input_token=TOKEN).get("data") or {}
-        yorum = "bilinmiyor" if not b.get("scopes") else "var" if any("manage_comments" in i for i in b["scopes"]) else "yok"
-        bitis = [t for t in (b.get("expires_at"), b.get("data_access_expires_at")) if t]
-        sure = "bilinmiyor" if "expires_at" not in b else time.strftime("%d.%m.%Y", time.gmtime(min(bitis))) if bitis else "süresiz"
-        ozet = f"bağlantı tamam: @{HEDEF}, paylaşma izni var, yorum okuma izni {yorum}, anahtar bitişi {sure}"
+        ozet = f"bağlantı tamam: @{HEDEF}, paylaşma izni var"
+        y = sorted(glob.glob("videolar/*/yayin.json"))
+        mid = json.load(open(y[-1], encoding="utf-8")).get("media_id") if y else None
+        if mid:  # son bölüm üzerinden yorum okuma izni ve yapay zekâ etiketi
+            r, m = (call("GET", f"{mid}/comments", soft=True, fields="id", limit=1),
+                    call("GET", mid, soft=True, fields="like_count,comments_count,is_ai_generated"))
+            ozet += f", yorum okuma izni {'yok: ' + r['error'][:120] if 'error' in r else 'var'}, yapay zekâ etiketi {m.get('is_ai_generated', 'bilinmiyor')}"
         print(ozet, "| Hiçbir şey paylaşılmadı."); return ozet
     todo = sorted(d for d in glob.glob("videolar/*")
                   if os.path.exists(f"{d}/KULLANICI_ONAYI") and not os.path.exists(f"{d}/yayin.json"))

@@ -1,3 +1,4 @@
+import os
 from fx import *
 from fx import _grid
 from shots4 import em,haze,cap,A
@@ -95,7 +96,7 @@ def s_takip(t,u,n):
     P_=A('asker',lambda:Plate('asker')); h=hit(t,50.27,16,7,9); sx,sy,r=shake(t,6,.7,15); k=eio(u/2.4); im,d=P_.render(zoom=lerp(2.7,2.15,k),cx=.5,cy=lerp(.665,.42,k),rot=r+h[2],sx=sx+h[0],sy=sy+h[1],oy=lerp(-14,14,k),z=.05,f=.5,thick=.2); fk=.86+.14*math.sin(t*13)+.10*math.sin(t*29); xx=np.linspace(0,1,W,dtype=np.float32)[None,:]; im=im*(1+(.40*fk*np.clip(xx-.4,0,1))[:,:,None]*np.float32([.25,.6,1.35])); rain(im,t,200,3,.085,.10); im+=np.float32([.7,.8,1.])*math.exp(-u*14)*.6
     return finish(im,n,'teal',sat=1.06,con=.30,bloom=.35,vig=.8)
 def s_takip_ui(fr,t,u,n):
-    floaters(fr,t,u,person,(255,255,255),12,8); stats(fr,t,1.,None,0,[85+6*eo((u-.75)/1.2),48,55,71]); rule(fr,t,u,person,(255,255,255),'HER TAKİP','CEPHEYE ASKER')
+    floaters(fr,t,u,person,(255,255,255),12,8); stats(fr,t,1.,None,0,[85+6*eo((u-.75)/1.2),48,55,71]); rule(fr,t,u,person,(255,255,255),'HER ABONE' if os.environ.get('YAYIN')=='youtube' else 'HER TAKİP','CEPHEYE ASKER')
 def s_yorum(t,u,n):
     c=A('masac',lambda:Clip('masa')); h=hit(t,52.47,14,7,9); k=eio(u/2.2); sx,sy,r=shake(t,4,.5,16); im=c.render(78+u*8,zoom=1.10+.28*k,cx=.5,cy=.545+.02*k,rot=r+h[2],sx=sx+h[0],sy=sy+h[1],sharp=.5); im=im*(1-.12*math.sin(t*5)**2*np.float32([1,1,.2])); im+=np.float32([.7,.8,1.])*math.exp(-u*14)*.6
     x=ss(1.98,2.15,u); im=im*(1-x)

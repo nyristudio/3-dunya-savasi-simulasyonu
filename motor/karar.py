@@ -7,6 +7,7 @@ Ek (istenirse açıklamada):  kaydetme -> EKONOMİ,  paylaşma -> DİPLOMASİ
 Kullanım
   python3 motor/karar.py goster                       # ülkenin durumu ve sıradaki karar
   python3 motor/karar.py isle etkilesim.json          # bölümü kapat, sonraki bölümün brifini yaz
+  python3 motor/karar.py isle etkilesim.json --ek A=12,B=7,begeni=340,takipci=25   # YouTube ve TikTok sayıları
   python3 motor/karar.py dene A                       # hiçbir şeyi kaydetmeden "A çıkarsa ne olur"
 etkilesim.json: {"begeni":0,"takipci":0,"kaydetme":0,"paylasma":0,"yorumlar":[{"username":"","text":"","timestamp":""}]}
 """
@@ -71,6 +72,18 @@ def sinir(x):
     return max(0, min(100, x))
 
 
+def ekle(e, metin):
+    """YouTube ve TikTok sayılarını katar. Örnek: "A=12,B=7,begeni=340,takipci=25" """
+    e = dict(e, ek=dict(e.get("ek") or {}))
+    for p in filter(None, re.split(r"[,;\s]+", metin)):
+        k, _, v = p.partition("=")
+        if not v.isdigit() or not (k.upper() in "AB" or k in ("begeni", "takipci", "kaydetme", "paylasma")):
+            raise SystemExit(f"Anlaşılmayan ek: {p}. Örnek: A=12,B=7,begeni=340,takipci=25")
+        if k.upper() in "AB": e["ek"][k.upper()] = e["ek"].get(k.upper(), 0) + int(v)
+        else: e[k] = e.get(k, 0) + int(v)
+    return e
+
+
 def isle(h, d, e):
     b = h["bolumler"].get(d["bolum"])
     if not b:
@@ -78,6 +91,7 @@ def isle(h, d, e):
     if b.get("final"):
         raise SystemExit("Sezon bitti: " + son(h, d)["ad"])
     oylar = say(e.get("yorumlar", []), b["secenek"])
+    oylar = {h: n + (e.get("ek") or {}).get(h, 0) for h, n in oylar.items()}
     if len(set(oylar.values())) == 1 and not e.get("karar"):
         raise SystemExit(f"Oylar eşit {oylar}. Karar verilmedi; süre uzatılsın ya da seçimi sen yap (--karar A).")
     kazanan = e.get("karar") or max(oylar, key=oylar.get)
@@ -141,6 +155,7 @@ def main():
     elif a[0] == "isle":
         e = oku(a[1]) or {}
         if "--karar" in a: e["karar"] = a[a.index("--karar") + 1].upper()
+        if "--ek" in a: e = ekle(e, a[a.index("--ek") + 1])
         y, k, o = isle(h, d, e); yaz(DURUM, y)
         p = os.path.join(KOK, f"hikaye/brifler/{y['sira']:03d}-{y['bolum']}.md"); os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "w", encoding="utf-8").write(brif(h, y)); print(f"Karar {k} {o}. Brif: {os.path.relpath(p, KOK)}")

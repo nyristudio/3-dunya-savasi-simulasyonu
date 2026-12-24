@@ -10,6 +10,8 @@ Seri adı çalışma adıdır; değişirse `hikaye/sezon1.json` ve videodaki üs
 3. Motor yorumları sayar (bir kişi bir oy, son yorumu geçerli), göstergeleri günceller, sonucu `hikaye/brifler/` içine yazar.
 4. O brife göre sonraki bölüm hazırlanır.
 
+YouTube ve TikTok'taki sayılar elle katılır: aynı ekrandaki `ek` kutusuna `A=12,B=7,begeni=340,takipci=25` gibi yazılır.
+
 | Takipçi ne yapar | Oyunda ne olur |
 |---|---|
 | Beğeni | ORDU güçlenir. Beğeni gelmezse ordu her bölüm erir |

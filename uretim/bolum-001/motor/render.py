@@ -1,6 +1,6 @@
 import sys,os,subprocess,time; os.environ.setdefault('OMP_NUM_THREADS','1'); os.environ.setdefault('CVT','1'); sys.path.insert(0,'/home/claude/ww3/engine')
 from fx import *; import film; from tl import S,END
-OUT='/home/claude/ww3/scenes/'
+OUT=os.environ.get('SAHNE','/home/claude/ww3/scenes/')
 def rng(k): a,b=S[k]; return int(round(a*FPS)),int(round(b*FPS))
 def one(k):
     n0,n1=rng(k); tmp=OUT+k+'.tmp.mp4'; t=time.time()

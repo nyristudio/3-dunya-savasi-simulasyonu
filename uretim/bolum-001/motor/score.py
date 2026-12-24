@@ -3,7 +3,11 @@ from snd import *; from tl import VO,S,END
 A='/home/claude/ww3/audio/'; T=END+1.0
 vo,fx,mu=Mix(T),Mix(T),Mix(T)
 # ================= SES
+GA=float(os.environ.get('GA','0')); YT=os.environ.get('YAYIN')=='youtube'   # YouTube: "Her takip" yerine "Her abone"
 src={k:dec(A+k+'.mp3') for k in ('ogul','vo1','vo2','vo3')}
+if YT:
+    src['abone']=dec(A+'abone_a.wav'); i=[k for k,v in enumerate(VO) if v[0]=='vo3' and abs(v[1]-9.36)<.01][0]
+    VO=VO[:i]+[('vo3',9.36,11.58,48.10),('abone',0,2.26,50.32),('vo3',13.78,15.80,52.52)]+VO[i+1:]
 def seg(k,a,b,fi=.006,fo=.05):
     x=src[k][int(a*SR):int(b*SR)].copy(); n=int(fi*SR); x[:n]*=np.linspace(0,1,n)[:,None]; n=int(fo*SR); x[-n:]*=np.linspace(1,0,n)[:,None]; return x
 def comp(x,thr=-22,ratio=3.,att=.006,rel=.12,mk=0.):
@@ -17,6 +21,8 @@ P_=[]
 for i,(k,a,b,t) in enumerate(VO):
     if k=='vo3' and abs(a-17.55)<.01: a,t=17.622,t+.072
     x=seg(k,a,b); y=phone(x,.62) if k=='ogul' else anl(x)
+    if YT and abs(t-48.10)<.01: y=y*db(-2.6)
+    if k=='abone': y=comp(y,-20,2.5); y=y/np.abs(y).max()*.80; y=y*db(-19.0-20*np.log10(np.sqrt((y[int(.08*SR):int(2.1*SR)]**2).mean())/1.0+1e-9)+GA)
     vo.add(y,t); P_.append((t,b-a))
     if k!='ogul': fx.add(verb(y,1.5,.0,3800)[:, :]*0+0,t) if False else None
 dry=vo.x.copy()
@@ -194,6 +200,6 @@ def limit(x,c=db(-1.4),la=.004,rel=.09):
     gl=g.tolist(); out=[]
     for v in gl: y=v if v<y else v+(y-v)*a; out.append(y)
     return x*np.array(out)[:,None]
-mix=limit(mix); sf.write(A+'mix.wav',mix.astype(np.float32),SR,subtype='PCM_24')
-for nm,x in (('vo',vo.x*1.42),('mu',MD),('fx',FD)): sf.write(A+f'stem_{nm}.wav',(x[:n]*db(-13.2-L)).astype(np.float32),SR)
+mix=limit(mix); sf.write(A+('mix_yt.wav' if YT else 'mix.wav'),mix.astype(np.float32),SR,subtype='PCM_24')
+for nm,x in (('vo',vo.x*1.42),('mu',MD),('fx',FD)): sf.write(A+f'stem_{nm}{"_yt" if YT else ""}.wav',(x[:n]*db(-13.2-L)).astype(np.float32),SR)
 print('LUFS',round(mt.integrated_loudness(mix),2),'tepe',round(20*np.log10(np.abs(resample_poly(mix,4,1,axis=0)).max()),2),'sure',len(mix)/SR)
