@@ -18,7 +18,8 @@ import calendar, glob, json, os, re, subprocess, sys, time, urllib.parse, urllib
 
 SURUM = "v26.0"  # Meta sürümü; v21.0 21.01.2027'de kapanıyor
 TESHIS = []
-HEDEF = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hesap.json"), encoding="utf-8"))["kullanici_adi"].lstrip("@").strip()
+HESAP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hesap.json"), encoding="utf-8"))
+HEDEF = HESAP["kullanici_adi"].lstrip("@").strip()
 YASAK = {"cizgikesitai", "dumanlikent.ai", "milyonlukhayat.ai", "cizgiseltarihai"}
 TOKEN = "".join(os.environ.get("IG_ACCESS_TOKEN", "").split()).strip("'\"")
 IG_API, FB_API = f"https://graph.instagram.com/{SURUM}", f"https://graph.facebook.com/{SURUM}"
@@ -90,7 +91,10 @@ def baglan():
     """Anahtarı ve hesabı doğrular, hesap numarasını döndürür. Yanlış hesapsa durur."""
     if not TOKEN:
         sys.exit("IG_ACCESS_TOKEN bu depoda tanımlı değil (Settings > Secrets and variables > Actions).")
-    kimlik = IG_USER_ID or find_account()
+    kimlik = IG_USER_ID or str(HESAP.get("hesap_no") or "").strip()
+    if kimlik and "error" in call("GET", kimlik, soft=True, fields="username"):
+        TESHIS.append("anahtar yazılı hesap numarasını okuyamadı"); kimlik = ""   # anahtarın gördüğü hesaplarda ara
+    kimlik = kimlik or find_account()
     if not kimlik:
         sys.exit(f"Anahtar çalışıyor olabilir ama @{HEDEF} hesabını görmüyor. Anahtarı alırken bu hesabı seçip izin ver ya da IG_USER_ID ekle.")
     ad = call("GET", kimlik, fields="username").get("username")

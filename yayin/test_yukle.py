@@ -6,11 +6,11 @@ ANAHTAR = "EAA" + "x7Q" * 30
 HESAPLAR = {"111": "cizgikesitai", "222": "deneme.sayfasi"}
 
 
-def kur(hesap="deneme.sayfasi", onay=True):
+def kur(hesap="deneme.sayfasi", onay=True, no=""):
     k = tempfile.mkdtemp(); b = f"{k}/videolar/001-deneme"; os.makedirs(b)
     for d in ("yayin", "araclar", "motor"):
         shutil.copytree(f"{KOK}/{d}", f"{k}/{d}")
-    json.dump({"kullanici_adi": hesap}, open(f"{k}/yayin/hesap.json", "w"))
+    json.dump({"kullanici_adi": hesap, "hesap_no": no}, open(f"{k}/yayin/hesap.json", "w"))
     open(f"{b}/aciklama.txt", "w").write("Deneme"); open(f"{b}/video.mp4", "w").write("v")
     if onay: open(f"{b}/KULLANICI_ONAYI", "w").write("deneme")
     return k
@@ -56,6 +56,9 @@ c, i = calistir(kur(onay=False), Y); assert not i and "yeni bölüm yok" in c   
 k = kur(); c, i = calistir(k, Y, "dene"); assert not paylasti(i) and "bağlantı tamam" in oku(k, "videolar/son_durum.txt")  # deneme paylaşmaz
 k = kur(); c, i = calistir(k, Y, izinli=["111"]); d = oku(k, "videolar/son_durum.txt")  # anahtar yalnızca öbür seriyi görüyorsa durur
 assert not paylasti(i) and "görmüyor" in c and "cizgikesitai" not in c + d
+k = kur(no="222"); c, i = calistir(k, Y); assert paylasti(i) == 1 and not any(y == "debug_token" for y, _ in i)   # yazılı hesap numarası kullanılır
+c, i = calistir(kur(no="111"), Y); assert not paylasti(i) and "başka bir hesaba" in c                                # numara yanlış hesaba aitse durur
+c, i = calistir(kur(no="222"), Y, bozuk=("222", "izin yok")); assert not paylasti(i)                                 # anahtar hesabı göremiyorsa paylaşmaz
 c, i = calistir(kur(hesap="cizgikesitai"), Y); assert not paylasti(i) and "başka bir hesaba" in c  # YASAK listesi
 k = kur(); c, i = calistir(k, Y); assert paylasti(i) == 1 and json.loads(oku(k, "videolar/001-deneme/yayin.json"))["media_id"] == "M1"
 kap = next(p for y, p in i if y == "222/media"); assert kap["is_ai_generated"] == "true" and kap["media_type"] == "REELS"  # yapay zekâ etiketi açık

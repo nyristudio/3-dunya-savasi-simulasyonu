@@ -37,7 +37,7 @@ def main():
     while r.get("data"):
         yorum += r["data"]; n = r.get("paging", {}).get("next"); r = get(n) if n else {}
     i = {v["name"]: v["values"][0]["value"] for v in get(f"{mid}/insights", metric="saved,shares,reach").get("data", [])}
-    uid = (m.get("owner") or {}).get("id") or os.environ.get("IG_USER_ID", "")
+    uid = (m.get("owner") or {}).get("id") or os.environ.get("IG_USER_ID", "") or json.load(open("yayin/hesap.json", encoding="utf-8")).get("hesap_no", "")
     h = get(uid, fields="followers_count") if uid else {}
     e = {"zaman": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "media_id": mid, "begeni": m.get("like_count", 0),
          "yorum_sayisi": m.get("comments_count", 0), "kaydetme": i.get("saved", 0), "paylasma": i.get("shares", 0),
