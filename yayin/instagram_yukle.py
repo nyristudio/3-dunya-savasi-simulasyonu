@@ -163,6 +163,16 @@ def main():
             r, m = (call("GET", f"{mid}/comments", soft=True, fields="id", limit=1),
                     call("GET", mid, soft=True, fields="like_count,comments_count,is_ai_generated"))
             ozet += f", yorum okuma izni {'yok: ' + r['error'][:120] if 'error' in r else 'var'}, yapay zekâ etiketi {m.get('is_ai_generated', 'bilinmiyor')}"
+        if mid:  # ölçüm: yalnızca sayılar, takipçi adı yazılmaz
+            olcu = {}
+            for ad in ("views", "reach", "likes", "comments", "shares", "saved", "follows", "ig_reels_avg_watch_time", "ig_reels_video_view_total_time", "reels_skip_rate"):
+                r = call("GET", f"{mid}/insights", soft=True, metric=ad).get("data") or []
+                if r and r[0].get("values"):
+                    olcu[ad] = r[0]["values"][0].get("value")
+            hesap = call("GET", kimlik, soft=True, fields="followers_count,media_count")
+            olcu["takipci"], olcu["gonderi"] = hesap.get("followers_count"), hesap.get("media_count")
+            olcu["bolum"], olcu["saat"] = os.path.basename(os.path.dirname(y[-1])), time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
+            print("ölçüm:", olcu); ozet += " | ölçüm " + json.dumps(olcu, ensure_ascii=False)
         print(ozet, "| Hiçbir şey paylaşılmadı."); return ozet
     todo = sorted(d for d in glob.glob("videolar/*")
                   if os.path.exists(f"{d}/KULLANICI_ONAYI") and not os.path.exists(f"{d}/yayin.json"))
