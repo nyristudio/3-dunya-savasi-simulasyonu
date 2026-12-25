@@ -62,7 +62,15 @@ c, i = calistir(kur(no="222"), Y, bozuk=("222", "izin yok")); assert not paylast
 c, i = calistir(kur(hesap="cizgikesitai"), Y); assert not paylasti(i) and "başka bir hesaba" in c  # YASAK listesi
 k = kur(); c, i = calistir(k, Y); assert paylasti(i) == 1 and json.loads(oku(k, "videolar/001-deneme/yayin.json"))["media_id"] == "M1"
 kap = next(p for y, p in i if y == "222/media"); assert kap["is_ai_generated"] == "true" and kap["media_type"] == "REELS"  # yapay zekâ etiketi açık
+assert "collaborators" not in kap                                                        # ORTAK dosyası yoksa ortak çağrılmaz
 c, i = calistir(k, Y); assert not paylasti(i)                                            # aynı bölüm ikinci kez atılmaz
+k = kur(); open(f"{k}/videolar/001-deneme/ORTAK", "w").write("@ortak.sayfa\ndeneme.sayfasi\n"); c, i = calistir(k, Y)
+kap = next(p for y, p in i if y == "222/media"); assert json.loads(kap["collaborators"]) == ["ortak.sayfa"] and paylasti(i) == 1
+assert json.loads(oku(k, "videolar/001-deneme/yayin.json"))["ortak"] == {"ortak.sayfa": "davet edildi"}  # ortak kayda geçer
+k = kur(); open(f"{k}/videolar/001-deneme/ORTAK", "w").write("ortak.sayfa"); c, i = calistir(k, Y, bozuk=("222/media", "ortak eklenemiyor"))
+assert not paylasti(i) and not os.path.exists(f"{k}/videolar/001-deneme/yayin.json")      # ortak eklenemezse yarım paylaşım yapmaz
+k = kur(); json.dump({"media_id": "M1"}, open(f"{k}/videolar/001-deneme/yayin.json", "w")); c, i = calistir(k, Y, "dene")
+assert not paylasti(i) and "001-deneme: {" in oku(k, "videolar/son_durum.txt")            # ölçüm yayındaki her videoyu yazar
 k = kur(); c, i = calistir(k, Y, bozuk=("media_publish", TimeoutError())); assert "belli değil" in c
 c, i = calistir(k, Y); assert not paylasti(i)                                            # sonuç belirsizse de tekrar atılmaz
 k = kur(); c, i = calistir(k, Y, bozuk=("222/media", f"Malformed access token {ANAHTAR}")); d = oku(k, "videolar/son_durum.txt")
@@ -71,4 +79,7 @@ k = kur(); json.dump({"media_id": "M1"}, open(f"{k}/videolar/001-deneme/yayin.js
 c, i = calistir(k, "motor/etkilesim_al.py", yorumlar=[{"username": "gizli_takipci", "text": "A", "timestamp": "1"}])
 ozet = oku(k, "videolar/001-deneme/etkilesim_ozet.json"); assert "gizli_takipci" not in ozet + c and json.loads(ozet)["begeni"] == 40
 assert "gizli_takipci" in oku(k, "gecici.json")                                          # oy sayımı için tam liste yalnızca geçici dosyada
+os.makedirs(f"{k}/videolar/001-tanitim"); json.dump({"media_id": "M1"}, open(f"{k}/videolar/001-tanitim/yayin.json", "w"))
+c, i = calistir(k, "motor/etkilesim_al.py", yorumlar=[{"username": "u", "text": "A", "timestamp": "1"}])
+z = json.loads(oku(k, "videolar/001-deneme/etkilesim_ozet.json")); assert z["begeni"] == 80 and z["yorum_sayisi"] == 2 and len(z["videolar"]) == 2  # tanıtımın oyları bölüme eklenir
 print("Tamam: kilitler, onay, yapay zekâ etiketi, çift paylaşım koruması ve gizlilik çalışıyor.")

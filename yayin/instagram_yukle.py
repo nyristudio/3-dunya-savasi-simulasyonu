@@ -7,6 +7,7 @@ Bir bölüm şu durumda yayınlanır:
   videolar/<bölüm>/KULLANICI_ONAYI var  (kullanıcı "paylaş" dedi)
   videolar/<bölüm>/yayin.json yok       (daha önce yayınlanmamış)
 Video ve kapak GitHub'ın herkese açık ham dosya adresiyle Instagram'a verilir.
+Klasörde ORTAK dosyası varsa oradaki hesap videoya ortak çağrılır; kabul edince aynı video iki profilde birden görünür.
 
 Kilit: yalnızca yayin/hesap.json içindeki hesaba paylaşılır. O dosyada hesap adı boşken hiçbir şey yayınlanmaz.
 Diğer serilerin hesapları (YASAK listesi) hiçbir koşulda kullanılmaz.
@@ -104,6 +105,18 @@ def baglan():
     return kimlik
 
 
+def ortaklar(folder):
+    """ORTAK dosyası: videoya ortak çağrılacak hesaplar (satır başına bir ad, en çok 3). Ortaklık sonradan eklenemez."""
+    yol = os.path.join(folder, "ORTAK")
+    adlar = open(yol, encoding="utf-8").read().split() if os.path.exists(yol) else []
+    return [a for a in (re.sub(r"[^A-Za-z0-9._]", "", a) for a in adlar) if a and a != HEDEF][:3]
+
+
+def ortak_durumu(media_id):
+    r = call("GET", f"{media_id}/collaborators", soft=True).get("data") or []
+    return {o.get("username", "?"): o.get("invite_status", "?") for o in r}
+
+
 def publish(folder, sha, uid):
     caption = open(os.path.join(folder, "aciklama.txt"), encoding="utf-8").read().strip()
     try:  # 5 etiket sınırı, görünmez karakter, em dash (araclar/aciklama_kontrol.py)
@@ -114,11 +127,15 @@ def publish(folder, sha, uid):
             print("  açıklama:", n)
     except Exception as e:  # noqa - denetim hatası yayını durdurmaz
         print("  açıklama denetimi atlandı:", e)
+    ortak = ortaklar(folder)
+    ek = {"collaborators": json.dumps(ortak)} if ortak else {}
+    if ortak:
+        print("  ortak çağrılıyor:", ", ".join("@" + o for o in ortak))
     box = call("POST", f"{uid}/media", media_type="REELS",
                video_url=public_url(f"{folder}/video.mp4", sha),
                cover_url=public_url(f"{folder}/kapak.jpg", sha),
                caption=caption, share_to_feed="true",
-               is_ai_generated="true")  # "AI info" etiketi; yalnızca yükleme anında verilebiliyor
+               is_ai_generated="true", **ek)  # "AI info" etiketi; yalnızca yükleme anında verilebiliyor
     cid = box["id"]
     print(folder, "→ kapsayıcı", cid)
     for _ in range(90):
@@ -139,6 +156,8 @@ def publish(folder, sha, uid):
     if kayit["media_id"]:
         try:
             kayit["link"] = call("GET", kayit["media_id"], soft=True, fields="permalink").get("permalink")
+            if ortak:
+                kayit["ortak"] = ortak_durumu(kayit["media_id"]) or {o: "davet edildi" for o in ortak}
         except (OSError, ValueError):
             pass
     with open(os.path.join(folder, "yayin.json"), "w", encoding="utf-8") as f:
@@ -157,22 +176,27 @@ def main():
         if "error" in kota:
             sys.exit("Hesap doğru ama paylaşma izni yok: " + kota["error"][:200])
         ozet = f"bağlantı tamam: @{HEDEF}, paylaşma izni var"
-        y = sorted(glob.glob("videolar/*/yayin.json"))
-        mid = json.load(open(y[-1], encoding="utf-8")).get("media_id") if y else None
-        if mid:  # son bölüm üzerinden yorum okuma izni ve yapay zekâ etiketi
-            r, m = (call("GET", f"{mid}/comments", soft=True, fields="id", limit=1),
-                    call("GET", mid, soft=True, fields="like_count,comments_count,is_ai_generated"))
-            ozet += f", yorum okuma izni {'yok: ' + r['error'][:120] if 'error' in r else 'var'}, yapay zekâ etiketi {m.get('is_ai_generated', 'bilinmiyor')}"
-        if mid:  # ölçüm: yalnızca sayılar, takipçi adı yazılmaz
-            olcu = {}
-            for ad in ("views", "reach", "likes", "comments", "shares", "saved", "follows", "ig_reels_avg_watch_time", "ig_reels_video_view_total_time", "reels_skip_rate"):
-                r = call("GET", f"{mid}/insights", soft=True, metric=ad).get("data") or []
-                if r and r[0].get("values"):
-                    olcu[ad] = r[0]["values"][0].get("value")
+        yayinda = []
+        for y in sorted(glob.glob("videolar/*/yayin.json")):
+            mid = json.load(open(y, encoding="utf-8")).get("media_id")
+            if mid:
+                yayinda.append((os.path.basename(os.path.dirname(y)), mid))
+        if yayinda:  # yorum okuma izni
+            r = call("GET", f"{yayinda[-1][1]}/comments", soft=True, fields="id", limit=1)
+            ozet += f", yorum okuma izni {'yok: ' + r['error'][:120] if 'error' in r else 'var'}"
             hesap = call("GET", kimlik, soft=True, fields="followers_count,media_count")
-            olcu["takipci"], olcu["gonderi"] = hesap.get("followers_count"), hesap.get("media_count")
-            olcu["bolum"], olcu["saat"] = os.path.basename(os.path.dirname(y[-1])), time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
-            print("ölçüm:", olcu); ozet += " | ölçüm " + json.dumps(olcu, ensure_ascii=False)
+            ozet += f", {hesap.get('followers_count')} takipçi, {hesap.get('media_count')} gönderi"
+        for ad, mid in yayinda:  # ölçüm: yalnızca sayılar, takipçi adı yazılmaz
+            m = call("GET", mid, soft=True, fields="is_ai_generated")
+            olcu = {"yapay_zeka_etiketi": m.get("is_ai_generated", "bilinmiyor")} if "error" not in m else {"hata": "video sayfada bulunamadı"}
+            for alan in ("views", "reach", "likes", "comments", "shares", "saved", "follows", "ig_reels_avg_watch_time", "ig_reels_video_view_total_time", "reels_skip_rate"):
+                r = call("GET", f"{mid}/insights", soft=True, metric=alan).get("data") or []
+                if r and r[0].get("values"):
+                    olcu[alan] = r[0]["values"][0].get("value")
+            ortak = ortak_durumu(mid)
+            if ortak:
+                olcu["ortak"] = ortak
+            print("ölçüm:", ad, olcu); ozet += f"\n  {ad}: " + json.dumps(olcu, ensure_ascii=False)
         print(ozet, "| Hiçbir şey paylaşılmadı."); return ozet
     todo = sorted(d for d in glob.glob("videolar/*")
                   if os.path.exists(f"{d}/KULLANICI_ONAYI") and not os.path.exists(f"{d}/yayin.json"))

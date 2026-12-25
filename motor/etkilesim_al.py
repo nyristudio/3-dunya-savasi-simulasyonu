@@ -28,25 +28,38 @@ def main():
     y = sorted(glob.glob("videolar/*/yayin.json"))
     if not y:
         sys.exit("Henüz yayınlanmış bölüm yok.")
-    kl = os.path.dirname(y[-1]); mid = json.load(open(y[-1]))["media_id"]
-    m = get(mid, fields="like_count,comments_count,owner")
-    if "error" in m:
-        sys.exit("Instagram: " + m["error"])
-    yorum, r = [], get(f"{mid}/comments", fields="text,username,timestamp", limit=50)
-    hata = r.get("error")
-    while r.get("data"):
-        yorum += r["data"]; n = r.get("paging", {}).get("next"); r = get(n) if n else {}
-    i = {v["name"]: v["values"][0]["value"] for v in get(f"{mid}/insights", metric="saved,shares,reach").get("data", [])}
-    uid = (m.get("owner") or {}).get("id") or os.environ.get("IG_USER_ID", "") or json.load(open("yayin/hesap.json", encoding="utf-8")).get("hesap_no", "")
-    h = get(uid, fields="followers_count") if uid else {}
-    e = {"zaman": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "media_id": mid, "begeni": m.get("like_count", 0),
-         "yorum_sayisi": m.get("comments_count", 0), "kaydetme": i.get("saved", 0), "paylasma": i.get("shares", 0),
-         "erisim": i.get("reach", 0), "takipci": h.get("followers_count", 0), "yorum_hatasi": hata, "yorumlar": yorum}
+    no = os.path.basename(os.path.dirname(y[-1])).split("-")[0]   # aynı bölümün tanıtımı (001-tanitim) da aynı soruyu sorar; oylar birleşir
+    y = [p for p in y if os.path.basename(os.path.dirname(p)).split("-")[0] == no]
+    kl, e, uid = os.path.dirname(y[0]), None, ""
+    for p in y:
+        mid = json.load(open(p, encoding="utf-8")).get("media_id")
+        m = get(mid, fields="like_count,comments_count,owner") if mid else {"error": "video numarası yok"}
+        if "error" in m:
+            print("atlandı:", os.path.dirname(p), m["error"][:120]); continue
+        yorum, r = [], get(f"{mid}/comments", fields="text,username,timestamp", limit=50)
+        hata = r.get("error")
+        while r.get("data"):
+            yorum += r["data"]; n = r.get("paging", {}).get("next"); r = get(n) if n else {}
+        i = {v["name"]: v["values"][0]["value"] for v in get(f"{mid}/insights", metric="saved,shares,reach").get("data", [])}
+        if m.get("comments_count") and not yorum:
+            hata = hata or "liste boş geldi"
+        uid = uid or (m.get("owner") or {}).get("id")
+        b = {"begeni": m.get("like_count", 0), "yorum_sayisi": m.get("comments_count", 0), "kaydetme": i.get("saved", 0), "paylasma": i.get("shares", 0), "erisim": i.get("reach", 0)}
+        if e is None:
+            e = {"zaman": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "videolar": [], **{k: 0 for k in b}, "takipci": 0, "yorum_hatasi": None, "yorumlar": []}
+        for k, v in b.items():
+            e[k] += v
+        e["videolar"].append(os.path.basename(os.path.dirname(p))); e["yorumlar"] += yorum; e["yorum_hatasi"] = e["yorum_hatasi"] or hata
+    if e is None:
+        sys.exit("Instagram: bölümün hiçbir videosu okunamadı.")
+    uid = uid or os.environ.get("IG_USER_ID", "") or json.load(open("yayin/hesap.json", encoding="utf-8")).get("hesap_no", "")
+    e["takipci"] = (get(uid, fields="followers_count") if uid else {}).get("followers_count", 0)
+    e["yorumlar"].sort(key=lambda v: str(v.get("timestamp", "")))   # bir kişinin son sözü geçerli
     json.dump(e, open(TAM, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     ozet = {k: v for k, v in e.items() if k != "yorumlar"}
     json.dump(ozet, open(f"{kl}/etkilesim_ozet.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    if hata or (e["yorum_sayisi"] and not yorum):
-        sys.exit(f"Yorumlar okunamadı, karar verilmeyecek: {hata or 'liste boş geldi'}")
+    if e["yorum_hatasi"]:
+        sys.exit(f"Yorumlar okunamadı, karar verilmeyecek: {e['yorum_hatasi']}")
     print(kl, ozet)
 
 

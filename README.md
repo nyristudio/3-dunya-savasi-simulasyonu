@@ -43,6 +43,8 @@ Bir kez yapılır. Telefondan tarayıcıyla olur; sayfalar dar gelirse "masaüst
 ## Otomatik paylaşım
 
 - Bölüm klasörüne `KULLANICI_ONAYI` dosyası eklenince video, kapak ve açıklama kendiliğinden Reels olarak paylaşılır. Onaysız hiçbir bölüm gitmez.
+- Klasördeki `ORTAK` dosyasında adı yazan sayfa videoya ortak çağrılır; kabul edince aynı video iki profilde birden görünür (ikinci kopya atılmaz). @cizgikesitai adına kabul: karikatur-reels > Actions > Ortak davetini kabul et.
+- Aynı bölümün tanıtımı (`001-tanitim` gibi) bölümle aynı numarayı taşır; altındaki A/B kararları bölümün oylarına eklenir.
 - Yapay zekâ etiketi yüklerken açılır. Aynı bölüm iki kez paylaşılmaz. Paylaşım yalnızca `hesap.json` içindeki hesaba yapılır.
 - Instagram videoyu repodan çektiği için repo herkese açık kalmalıdır. Bu yüzden takipçi adları, yorumlar ve gelecek bölümler buraya yazılmaz.
 - Son sonuç: `videolar/son_durum.txt`. Deneme: `python3 yayin/test_yukle.py` (sahte Meta ile, gerçek hesaba dokunmaz).
