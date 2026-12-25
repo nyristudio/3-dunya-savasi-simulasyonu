@@ -1,1 +1,1 @@
-2026-12-24 16:11 UTC | OK: bağlantı tamam: @komutasende.tr, paylaşma izni var, yorum okuma izni var, yapay zekâ etiketi True
+2026-12-25 08:51 UTC | OK: bağlantı tamam: @komutasende.tr, paylaşma izni var, yorum okuma izni var, yapay zekâ etiketi True | ölçüm {"views": 29, "reach": 7, "likes": 6, "comments": 0, "shares": 6, "saved": 0, "ig_reels_avg_watch_time": 23713, "ig_reels_video_view_total_time": 474278, "reels_skip_rate": 50, "takipci": 4, "gonderi": 1, "bolum": "001-03-47", "saat": "2026-12-25 08:51 UTC"}
