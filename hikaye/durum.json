@@ -1,0 +1,31 @@
+{
+ "bolum": "2",
+ "sira": 2,
+ "gosterge": {
+  "ordu": 57,
+  "ekonomi": 44,
+  "diplomasi": 54,
+  "moral": 69
+ },
+ "asker": 4,
+ "bayraklar": [],
+ "gecmis": [
+  {
+   "bolum": "1",
+   "ad": "03.47",
+   "karar": null,
+   "yazi": "KARAR ÇIKMADI",
+   "oylar": {
+    "A": 0,
+    "B": 0
+   },
+   "etki": {},
+   "etkilesim_katkisi": {
+    "ordu": 4,
+    "ekonomi": 0,
+    "diplomasi": 2
+   },
+   "zaman": "2026-12-25 23:27"
+  }
+ ]
+}
