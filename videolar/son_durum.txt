@@ -1,3 +1,1 @@
-2026-12-25 22:35 UTC | OK: bağlantı tamam: @komutasende.tr, paylaşma izni var, yorum okuma izni var, 4 takipçi, 2 gönderi
-  001-03-47: {"yapay_zeka_etiketi": true, "views": 33, "reach": 9, "likes": 6, "comments": 0, "shares": 6, "saved": 0, "ig_reels_avg_watch_time": 23291, "ig_reels_video_view_total_time": 582297, "reels_skip_rate": 57.9}
-  001-tanitim: {"yapay_zeka_etiketi": true, "views": 207, "reach": 147, "likes": 2, "comments": 0, "shares": 0, "saved": 0, "ig_reels_avg_watch_time": 8671, "ig_reels_video_view_total_time": 1309430, "reels_skip_rate": 47.7, "ortak": {"cizgikesitai": "Accepted"}}
+2026-12-25 23:26 UTC | OK: sırada: 002-24-kisi, 26.12.2026 20:00 (İstanbul)
