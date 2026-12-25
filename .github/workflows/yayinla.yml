@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths: ["videolar/**"]
+  schedule:   # YAYIN_SAATI olan bölüm için: her akşam 19:07-21:47 (İstanbul) arasında bakar, saatine az kaldıysa bekleyip tam saatinde atar
+    - cron: "7,27,47 16-18 * * *"
   workflow_dispatch:
     inputs:
       dene:
@@ -25,6 +27,7 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           DENE: ${{ inputs.dene && 'dene' || '' }}
+          TETIK: ${{ github.event_name }}
         run: python3 yayin/instagram_yukle.py $DENE
       - name: Yayın kaydını yaz
         if: always()

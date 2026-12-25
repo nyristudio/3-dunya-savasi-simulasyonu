@@ -7,7 +7,7 @@ Seri adı çalışma adıdır; değişirse `hikaye/sezon1.json` ve videodaki üs
 
 1. Bölüm yayınlanır ve iki seçenekle biter (A / B).
 2. Süre dolunca **Actions > Oyları say, kararı ver > Run workflow**.
-3. Motor yorumları sayar (bir kişi bir oy, son yorumu geçerli), göstergeleri günceller, sonucu `hikaye/brifler/` içine yazar.
+3. Motor yorumları sayar (bir kişi bir oy, son yorumu geçerli; hiç oy yoksa ve iki yol aynı bölüme çıkıyorsa hikâye kararsız sürer), göstergeleri günceller, sonucu `hikaye/brifler/` içine yazar.
 4. O brife göre sonraki bölüm hazırlanır.
 
 YouTube ve TikTok'taki sayılar elle katılır: aynı ekrandaki `ek` kutusuna `A=12,B=7,begeni=340,takipci=25` gibi yazılır.
@@ -43,6 +43,7 @@ Bir kez yapılır. Telefondan tarayıcıyla olur; sayfalar dar gelirse "masaüst
 ## Otomatik paylaşım
 
 - Bölüm klasörüne `KULLANICI_ONAYI` dosyası eklenince video, kapak ve açıklama kendiliğinden Reels olarak paylaşılır. Onaysız hiçbir bölüm gitmez.
+- Klasöre `YAYIN_SAATI` dosyası konursa (İstanbul saati, örnek `2026-12-26 20:00`) bölüm o saatte kendiliğinden çıkar. Hemen yayınlamak için bu dosya silinir.
 - Klasördeki `ORTAK` dosyasında adı yazan sayfa videoya ortak çağrılır; kabul edince aynı video iki profilde birden görünür (ikinci kopya atılmaz). @cizgikesitai adına kabul: karikatur-reels > Actions > Ortak davetini kabul et.
 - Aynı bölümün tanıtımı (`001-tanitim` gibi) bölümle aynı numarayı taşır; altındaki A/B kararları bölümün oylarına eklenir.
 - Yapay zekâ etiketi yüklerken açılır. Aynı bölüm iki kez paylaşılmaz. Paylaşım yalnızca `hesap.json` içindeki hesaba yapılır.

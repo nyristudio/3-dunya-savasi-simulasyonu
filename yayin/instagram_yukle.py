@@ -7,6 +7,7 @@ Bir bölüm şu durumda yayınlanır:
   videolar/<bölüm>/KULLANICI_ONAYI var  (kullanıcı "paylaş" dedi)
   videolar/<bölüm>/yayin.json yok       (daha önce yayınlanmamış)
 Video ve kapak GitHub'ın herkese açık ham dosya adresiyle Instagram'a verilir.
+Klasörde YAYIN_SAATI dosyası varsa (İstanbul saati, "2026-12-26 20:00") o andan önce yayınlanmaz; saat gelince kendiliğinden çıkar.
 Klasörde ORTAK dosyası varsa oradaki hesap videoya ortak çağrılır; kabul edince aynı video iki profilde birden görünür.
 
 Kilit: yalnızca yayin/hesap.json içindeki hesaba paylaşılır. O dosyada hesap adı boşken hiçbir şey yayınlanmaz.
@@ -103,6 +104,18 @@ def baglan():
         sys.exit(f"Bu anahtar başka bir hesaba bağlı; bu projenin videoları yalnızca @{HEDEF} hesabına atılır.")
     print("Hesap doğru: @" + HEDEF)
     return kimlik
+
+
+def yayin_ani(folder):
+    """YAYIN_SAATI dosyası: "2026-12-26 20:00" (İstanbul, UTC+3). Dosya yoksa hemen yayınlanır."""
+    yol = os.path.join(folder, "YAYIN_SAATI")
+    if not os.path.exists(yol):
+        return 0
+    yazi = open(yol, encoding="utf-8").read().strip()[:16]
+    try:
+        return calendar.timegm(time.strptime(yazi, "%Y-%m-%d %H:%M")) - 3 * 3600
+    except ValueError:
+        sys.exit(f"{os.path.basename(folder)}/YAYIN_SAATI okunamadı; örnek: 2026-12-26 20:00")
 
 
 def ortaklar(folder):
@@ -202,6 +215,13 @@ def main():
                   if os.path.exists(f"{d}/KULLANICI_ONAYI") and not os.path.exists(f"{d}/yayin.json"))
     if not todo:
         print("Yayınlanacak yeni bölüm yok."); return "onaylı yeni bölüm yok"
+    bekle = {d: yayin_ani(d) - time.time() for d in todo}
+    if min(bekle.values()) > 0:
+        ilk = min(bekle, key=bekle.get); ne = f"{os.path.basename(ilk)}, {time.strftime('%d.%m.%Y %H:%M', time.gmtime(yayin_ani(ilk) + 3 * 3600))} (İstanbul)"
+        if bekle[ilk] > 55 * 60:
+            print("Sırada:", ne); return "sırada: " + ne
+        print("Saatine az kaldı, bekleniyor:", ne, flush=True); time.sleep(bekle[ilk])
+    todo = [d for d in todo if yayin_ani(d) <= time.time()]
     # Çift paylaşım koruması: son yayından 90 dk geçmediyse bekle (ZORLA=true hariç)
     son = 0
     for y in glob.glob("videolar/*/yayin.json"):
@@ -220,13 +240,14 @@ def main():
 
 if __name__ == "__main__":
     # Sonucu depoya not düşer (Actions kayıtları her yerden okunamadığı için)
-    durum = "HATA: beklenmeyen hata, Actions kaydına bak"
+    durum = "HATA: beklenmeyen hata, Actions kaydına bak"; bos = False
     try:
         durum = "OK: " + main()
+        bos = os.environ.get("TETIK") == "schedule" and not durum.startswith("OK: yayınlandı")   # saatli kontrol boş geçtiyse kayıt kirlenmesin
     except SystemExit as e:
         durum = f"HATA: {e} | " + " ; ".join(TESHIS)
         sys.exit(gizle(durum))
     finally:
         os.makedirs("videolar", exist_ok=True)
-        with open("videolar/son_durum.txt", "w", encoding="utf-8") as f:
-            f.write(time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()) + " | " + gizle(durum) + "\n")
+        if not bos:
+            open("videolar/son_durum.txt", "w", encoding="utf-8").write(time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()) + " | " + gizle(durum) + "\n")

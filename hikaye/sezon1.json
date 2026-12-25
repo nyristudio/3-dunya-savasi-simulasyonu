@@ -30,7 +30,7 @@
       "ekonomi": -18
      },
      "bayrak": "bogaz_kapali",
-     "sonraki": "2A"
+     "sonraki": "2"
     },
     "B": {
      "yazi": "AÇ",
@@ -44,7 +44,44 @@
       "moral": -9
      },
      "bayrak": "bogaz_acik",
-     "sonraki": "2B"
+     "sonraki": "2"
+    }
+   }
+  },
+  "2": {
+   "ad": "24. KİŞİ",
+   "birlesir": true,
+   "kanca": "23 denizci gitti. 24 kişi döndü.",
+   "olay": "Batan gemi sisin içinden İstanbul'a döner. Gemiden 23 yerine 24 kişi iner. Washington ve Moskova aynı gece aynı adamı ister, ama adam artık limanda değildir. Şafaktan önce bir annenin kapısı çalınır.",
+   "merak": "Telefondaki oğlu 'kapıyı açma, gelen ben değilim' der. Kapının gözündeki yüz ise oğlunun yüzüdür. Kol kendi kendine aşağı iner.",
+   "secenek": {
+    "A": {
+     "yazi": "AÇ",
+     "anahtar": [
+      "aç",
+      "açsın",
+      "açalım"
+     ],
+     "etki": {
+      "diplomasi": 8,
+      "moral": -7
+     },
+     "bayrak": "kapi_acildi",
+     "sonraki": "3A"
+    },
+    "B": {
+     "yazi": "AÇMA",
+     "anahtar": [
+      "açma",
+      "açmasın",
+      "açmayalım"
+     ],
+     "etki": {
+      "moral": 8,
+      "diplomasi": -7
+     },
+     "bayrak": "kapi_kapali",
+     "sonraki": "3B"
     }
    }
   }

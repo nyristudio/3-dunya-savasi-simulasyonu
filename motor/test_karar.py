@@ -7,10 +7,16 @@ for m, b in {"A": "A", "b": "B", "A!!!": "A", "kapat": "A", "KAPAT": "A", "Boğa
              "a bu ne güzel video olmuş": None, "kapat mı aç mı": None, "harika": None, "🇹🇷": None, "": None, "Ankara": None, "bravo": None}.items():
     assert oy(m, s) == b, (m, oy(m, s), b)
 assert say([{"username": "ali", "text": "A", "timestamp": "1"}, {"username": "ali", "text": "B", "timestamp": "2"}, {"username": "can", "text": "kapat", "timestamp": "3"}], s) == {"A": 1, "B": 1}
-try: isle(h, yeni_durum(h), {"yorumlar": []}); raise AssertionError("eşit oy yakalanmadı")
+try: isle(h, yeni_durum(h), {"ek": {"A": 2, "B": 2}}); raise AssertionError("eşit oy yakalanmadı")
+except SystemExit as e: assert "eşit" in str(e)
+d, k, o = isle(h, yeni_durum(h), {"begeni": 8}); assert (k, d["bolum"], d["bayraklar"]) == (None, "2", []) and "KARAR ÇIKMADI" in brif(h, d)   # hiç oy yok, yollar birleşiyor: hikâye kararsız sürer
+s2 = h["bolumler"]["2"]["secenek"]
+for m, b in {"aç": "A", "açma": "B", "Kapıyı AÇMA!!": "B", "kapıyı aç": "A", "açsın bence": "A", "açmasın": "B", "B": "B", "sakın açma abla": "B", "acaba kim": None}.items(): assert oy(m, s2) == b, (m, oy(m, s2), b)
+try: isle(h, d, {"yorumlar": []}); raise AssertionError("ayrılan yolda oysuz geçildi")
 except SystemExit as e: assert "eşit" in str(e)
 d, k, o = isle(h, yeni_durum(h), {"begeni": 900, "takipci": 1500, "yorumlar": [{"username": f"u{i}", "text": "kapat" if i < 7 else "aç", "timestamp": str(i)} for i in range(10)]})
-assert (k, o, d["bolum"], d["asker"]) == ("A", {"A": 7, "B": 3}, "2A", 1500) and "yazılmadı" in brif(h, d)
+assert (k, o, d["bolum"], d["asker"], d["bayraklar"]) == ("A", {"A": 7, "B": 3}, "2", 1500, ["bogaz_kapali"])
+d, k, o = isle(h, d, {"karar": "B"}); assert d["bolum"] == "3B" and "yazılmadı" in brif(h, d)
 try: isle(h, d, {"karar": "A"}); raise AssertionError("yazılmamış bölüm yakalanmadı")
 except SystemExit as e: assert "yazılmadı" in str(e)
 e = ekle({"begeni": 10, "yorumlar": [{"username": "a", "text": "A"}]}, "A=2,b=9, begeni=340"); _, k, o = isle(h, yeni_durum(h), e)

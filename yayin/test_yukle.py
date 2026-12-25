@@ -1,5 +1,5 @@
 """python3 yayin/test_yukle.py  ->  yayın ve oy toplama kodunu sahte bir Meta ile dener. Gerçek hesaba dokunmaz."""
-import io, json, os, runpy, shutil, sys, tempfile, urllib.error, urllib.parse, urllib.request
+import io, json, os, runpy, shutil, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ANAHTAR = "EAA" + "x7Q" * 30
@@ -16,7 +16,7 @@ def kur(hesap="deneme.sayfasi", onay=True, no=""):
     return k
 
 
-def calistir(k, dosya, *arg, izinli=("111", "222"), bozuk=None, anahtar=ANAHTAR, yorumlar=()):
+def calistir(k, dosya, *arg, izinli=("111", "222"), bozuk=None, anahtar=ANAHTAR, yorumlar=(), simdi=None, tetik="push"):
     """Betiği sahte Meta ile çalıştırır; (çıktı, istekler) döndürür."""
     istek, cikti = [], io.StringIO()
 
@@ -37,13 +37,17 @@ def calistir(k, dosya, *arg, izinli=("111", "222"), bozuk=None, anahtar=ANAHTAR,
         return io.BytesIO(json.dumps(y).encode())
     eski = (urllib.request.urlopen, sys.argv, sys.stdout, os.getcwd(), dict(os.environ))
     urllib.request.urlopen, sys.argv, sys.stdout = urlopen, [dosya, *arg], cikti
-    os.chdir(k); os.environ.update(IG_ACCESS_TOKEN=anahtar, IG_USER_ID="", GITHUB_REPOSITORY="a/b", ETKILESIM=f"{k}/gecici.json")
+    saat, an = (time.time, time.sleep), [simdi]
+    if simdi is not None:  # sahte saat: beklemeler anında geçer
+        time.time, time.sleep = lambda: an[0], lambda s: an.__setitem__(0, an[0] + s)
+    os.chdir(k); os.environ.update(TETIK=tetik, IG_ACCESS_TOKEN=anahtar, IG_USER_ID="", GITHUB_REPOSITORY="a/b", ETKILESIM=f"{k}/gecici.json")
     os.system("git init -q . 2>/dev/null; git -c user.name=t -c user.email=t@t commit -q --allow-empty -m t")
     try:
         runpy.run_path(dosya, run_name="__main__")
     except SystemExit as e:
         cikti.write(str(e.code or ""))
     finally:
+        time.time, time.sleep = saat
         urllib.request.urlopen, sys.argv, sys.stdout = eski[:3]; os.chdir(eski[3]); os.environ.clear(); os.environ.update(eski[4])
     return cikti.getvalue(), istek
 
@@ -82,4 +86,12 @@ assert "gizli_takipci" in oku(k, "gecici.json")                                 
 os.makedirs(f"{k}/videolar/001-tanitim"); json.dump({"media_id": "M1"}, open(f"{k}/videolar/001-tanitim/yayin.json", "w"))
 c, i = calistir(k, "motor/etkilesim_al.py", yorumlar=[{"username": "u", "text": "A", "timestamp": "1"}])
 z = json.loads(oku(k, "videolar/001-deneme/etkilesim_ozet.json")); assert z["begeni"] == 80 and z["yorum_sayisi"] == 2 and len(z["videolar"]) == 2  # tanıtımın oyları bölüme eklenir
-print("Tamam: kilitler, onay, yapay zekâ etiketi, çift paylaşım koruması ve gizlilik çalışıyor.")
+AN = 1798304400  # 26.12.2026 20:00 İstanbul
+def saatli(): k = kur(); open(f"{k}/videolar/001-deneme/YAYIN_SAATI", "w").write("2026-12-26 20:00\n"); return k
+c, i = calistir(saatli(), Y, simdi=AN - 17 * 3600); assert not i and "26.12.2026 20:00" in c and "Sırada" in c   # saati gelmeden Meta'ya gidilmez
+k = saatli(); c, i = calistir(k, Y, simdi=AN - 17 * 3600, tetik="schedule"); assert not i and not os.path.exists(f"{k}/videolar/son_durum.txt")  # boş kontrol kayıt yazmaz
+k = saatli(); c, i = calistir(k, Y, simdi=AN - 20 * 60, tetik="schedule"); assert paylasti(i) == 1 and "bekleniyor" in c and "yayınlandı" in oku(k, "videolar/son_durum.txt")  # az kaldıysa bekler, atar
+c, i = calistir(k, Y, simdi=AN + 900, tetik="schedule"); assert not paylasti(i)          # sonraki kontrol ikinci kez atmaz
+c, i = calistir(saatli(), Y, simdi=AN + 3 * 3600); assert paylasti(i) == 1               # geç kalan kontrol de atar
+k = kur(); open(f"{k}/videolar/001-deneme/YAYIN_SAATI", "w").write("yarın akşam"); c, i = calistir(k, Y); assert not i and "okunamadı" in c
+print("Tamam: kilitler, onay, yayın saati, yapay zekâ etiketi, çift paylaşım koruması ve gizlilik çalışıyor.")

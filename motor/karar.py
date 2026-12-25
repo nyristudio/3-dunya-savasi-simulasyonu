@@ -92,10 +92,12 @@ def isle(h, d, e):
         raise SystemExit("Sezon bitti: " + son(h, d)["ad"])
     oylar = say(e.get("yorumlar", []), b["secenek"])
     oylar = {h: n + (e.get("ek") or {}).get(h, 0) for h, n in oylar.items()}
-    if len(set(oylar.values())) == 1 and not e.get("karar"):
+    yollar = {s["sonraki"] for s in b["secenek"].values()}
+    kararsiz = not any(oylar.values()) and not e.get("karar") and len(yollar) == 1   # kimse oy vermedi, iki yol da aynı bölüme çıkıyor
+    if len(set(oylar.values())) == 1 and not e.get("karar") and not kararsiz:
         raise SystemExit(f"Oylar eşit {oylar}. Karar verilmedi; süre uzatılsın ya da seçimi sen yap (--karar A).")
-    kazanan = e.get("karar") or max(oylar, key=oylar.get)
-    s = b["secenek"][kazanan]
+    kazanan = None if kararsiz else e.get("karar") or max(oylar, key=oylar.get)
+    s = {"yazi": "KARAR ÇIKMADI", "etki": {}, "bayrak": None, "sonraki": yollar.pop()} if kararsiz else b["secenek"][kazanan]
     y = copy.deepcopy(d)
     ekle = dict(s["etki"])
     katki = {"ordu": puan(e.get("begeni", 0), 4, 16), "ekonomi": puan(e.get("kaydetme", 0), 2, 6),
@@ -104,7 +106,7 @@ def isle(h, d, e):
         y["gosterge"][k] = sinir(d["gosterge"][k] + ekle.get(k, 0) + katki.get(k, 0)
                                  + h["savas_yipranmasi"][k])
     y["asker"] = max(d["asker"], e.get("takipci", 0))
-    y["bayraklar"].append(s["bayrak"])
+    if s["bayrak"]: y["bayraklar"].append(s["bayrak"])
     y["gecmis"].append({"bolum": d["bolum"], "ad": b["ad"], "karar": kazanan, "yazi": s["yazi"], "oylar": oylar,
                         "etki": ekle, "etkilesim_katkisi": katki, "zaman": time.strftime("%Y-%m-%d %H:%M")})
     y["bolum"], y["sira"] = s["sonraki"], d["sira"] + 1
@@ -124,7 +126,7 @@ def brif(h, d):
     c.append(f"# {d['sira']}. Bölüm: {b['ad'] if b else '(' + d['bolum'] + ' yolu, henüz yazılmadı)'}\n")
     if d["gecmis"]:
         o = d["gecmis"][-1]
-        c.append(f"Önceki karar: **{o['karar']} · {o['yazi']}** ({', '.join(f'{k} {v}' for k, v in o['oylar'].items())} oy)\n")
+        c.append(f"Önceki karar: **{o['karar'] + ' · ' if o['karar'] else ''}{o['yazi']}** ({', '.join(f'{k} {v}' for k, v in o['oylar'].items())} oy)\n")
     c.append("| ORDU | EKONOMİ | DİPLOMASİ | MORAL | ASKER |\n|---|---|---|---|---|\n"
              f"| {g['ordu']} | {g['ekonomi']} | {g['diplomasi']} | {g['moral']} | {d['asker']} |\n")
     if not b:
