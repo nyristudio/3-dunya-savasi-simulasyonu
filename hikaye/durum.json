@@ -1,14 +1,16 @@
 {
- "bolum": "2",
- "sira": 2,
+ "bolum": "3A",
+ "sira": 3,
  "gosterge": {
-  "ordu": 57,
-  "ekonomi": 44,
-  "diplomasi": 54,
-  "moral": 69
+  "ordu": 50,
+  "ekonomi": 40,
+  "diplomasi": 59,
+  "moral": 60
  },
  "asker": 4,
- "bayraklar": [],
+ "bayraklar": [
+  "kapi_acildi"
+ ],
  "gecmis": [
   {
    "bolum": "1",
@@ -26,6 +28,26 @@
     "diplomasi": 2
    },
    "zaman": "2026-12-25 23:27"
+  },
+  {
+   "bolum": "2",
+   "ad": "24. KİŞİ",
+   "karar": "A",
+   "yazi": "AÇ",
+   "oylar": {
+    "A": 0,
+    "B": 0
+   },
+   "etki": {
+    "diplomasi": 8,
+    "moral": -7
+   },
+   "etkilesim_katkisi": {
+    "ordu": 2,
+    "ekonomi": 0,
+    "diplomasi": 0
+   },
+   "zaman": "2026-12-26 16:08"
   }
  ]
 }
