@@ -1,1 +1,4 @@
-2026-12-26 08:44 UTC | OK: yayınlandı: 002-24-kisi
+2026-12-26 08:48 UTC | OK: bağlantı tamam: @komutasende.tr, paylaşma izni var, yorum okuma izni var, 4 takipçi, 3 gönderi
+  001-03-47: {"yapay_zeka_etiketi": true, "views": 33, "reach": 9, "likes": 6, "comments": 0, "shares": 6, "saved": 0, "ig_reels_avg_watch_time": 23291, "ig_reels_video_view_total_time": 582297, "reels_skip_rate": 57.9}
+  001-tanitim: {"yapay_zeka_etiketi": true, "views": 214, "reach": 153, "likes": 2, "comments": 0, "shares": 0, "saved": 0, "ig_reels_avg_watch_time": 8458, "ig_reels_video_view_total_time": 1336383, "reels_skip_rate": 48.1, "ortak": {"cizgikesitai": "Accepted"}}
+  002-24-kisi: {"yapay_zeka_etiketi": true, "views": 2, "reach": 0, "likes": 0, "comments": 0, "shares": 0, "saved": 0, "ig_reels_avg_watch_time": 0, "ig_reels_video_view_total_time": 0, "reels_skip_rate": 0, "ortak": {"cizgikesitai": "Accepted"}}
