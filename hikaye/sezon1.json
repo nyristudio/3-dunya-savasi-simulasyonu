@@ -84,6 +84,67 @@
      "sonraki": "3B"
     }
    }
+  },
+  "3A": {
+   "ad": "AYNI YÜZ",
+   "kanca": "Bu adamı Amerika'ya mı verirsin, Rusya'ya mı?",
+   "olay": "Anne kapıyı açar. Karşısında oğlunun yüzü vardır ama yara izi yoktur. Yarım bir fotoğraf birleşir: iki bebek. Amerika da Rusya da adamı ister, vermezsen iki filo da gelir.",
+   "merak": "Adam 'Telefonu açma, arayan oğlun değil' der. Telefonu kimse açmaz, hat kendiliğinden açılır: 'Anne, yanındaki kim?'",
+   "secenek": {
+    "A": {
+     "yazi": "AMERİKA",
+     "anahtar": [
+      "amerika",
+      "amerikaya",
+      "abd",
+      "usa",
+      "washington"
+     ],
+     "etki": {
+      "diplomasi": 6,
+      "ordu": -8,
+      "moral": -6
+     },
+     "bayrak": "amerikaya_verildi",
+     "sonraki": "4A"
+    },
+    "B": {
+     "yazi": "RUSYA",
+     "anahtar": [
+      "rusya",
+      "rusyaya",
+      "moskova"
+     ],
+     "etki": {
+      "diplomasi": -8,
+      "ordu": 6,
+      "moral": -6
+     },
+     "bayrak": "rusyaya_verildi",
+     "sonraki": "4B"
+    },
+    "C": {
+     "yazi": "KİMSEYE",
+     "anahtar": [
+      "kimseye",
+      "hiçbirine",
+      "hiçbiri",
+      "hiçkimseye",
+      "vermem",
+      "vermeyiz",
+      "vermiyoruz",
+      "vermeyin",
+      "verme"
+     ],
+     "etki": {
+      "moral": 12,
+      "diplomasi": -10,
+      "ordu": -4
+     },
+     "bayrak": "kimseye_verilmedi",
+     "sonraki": "4C"
+    }
+   }
   }
  },
  "savas_yipranmasi": {
