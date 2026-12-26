@@ -1,4 +1,4 @@
-2026-12-26 16:01 UTC | OK: bağlantı tamam: @komutasende.tr, paylaşma izni var, yorum okuma izni var, 4 takipçi, 3 gönderi
+2026-12-26 16:34 UTC | OK: bağlantı tamam: @komutasende.tr, paylaşma izni var, yorum okuma izni var, 4 takipçi, 3 gönderi
   001-03-47: {"yapay_zeka_etiketi": true, "views": 33, "reach": 9, "likes": 6, "comments": 0, "shares": 6, "saved": 0, "ig_reels_avg_watch_time": 23291, "ig_reels_video_view_total_time": 582297, "reels_skip_rate": 57.9}
   001-tanitim: {"yapay_zeka_etiketi": true, "views": 221, "reach": 159, "likes": 2, "comments": 0, "shares": 0, "saved": 0, "ig_reels_avg_watch_time": 8399, "ig_reels_video_view_total_time": 1369071, "reels_skip_rate": 49.1, "ortak": {"cizgikesitai": "Accepted"}}
-  002-24-kisi: {"yapay_zeka_etiketi": true, "views": 33, "reach": 20, "likes": 2, "comments": 0, "shares": 0, "saved": 0, "ig_reels_avg_watch_time": 6484, "ig_reels_video_view_total_time": 123212, "reels_skip_rate": 77.8, "ortak": {"cizgikesitai": "Accepted"}}
+  002-24-kisi: {"yapay_zeka_etiketi": true, "views": 34, "reach": 22, "likes": 2, "comments": 0, "shares": 0, "saved": 0, "ig_reels_avg_watch_time": 7482, "ig_reels_video_view_total_time": 157130, "reels_skip_rate": 78.9, "ortak": {"cizgikesitai": "Accepted"}}
