@@ -39,7 +39,8 @@ def kucuk(t):
 
 def oy(metin, secenek):
     """Yorumu oya çevirir. Tek başına/başta duran A-B ya da seçeneğin anahtar sözü sayılır.
-    İki tarafı birden söyleyen ya da hiçbirini söylemeyen yorum oy değildir."""
+    İki tarafı birden söyleyen ya da hiçbirini söylemeyen yorum oy değildir.
+    Ekranda iki seçenek olsa da takipçiler kendi yolunu yazarsa (üçüncü yol, C) o da sayılır."""
     k = re.findall(r"[a-zçğıöşü]+", kucuk(metin))
     if not k:
         return None
@@ -77,9 +78,9 @@ def ekle(e, metin):
     e = dict(e, ek=dict(e.get("ek") or {}))
     for p in filter(None, re.split(r"[,;\s]+", metin)):
         k, _, v = p.partition("=")
-        if not v.isdigit() or not (k.upper() in "AB" or k in ("begeni", "takipci", "kaydetme", "paylasma")):
+        if not v.isdigit() or not (k.upper() in tuple("ABC") or k in ("begeni", "takipci", "kaydetme", "paylasma")):
             raise SystemExit(f"Anlaşılmayan ek: {p}. Örnek: A=12,B=7,begeni=340,takipci=25")
-        if k.upper() in "AB": e["ek"][k.upper()] = e["ek"].get(k.upper(), 0) + int(v)
+        if k.upper() in tuple("ABC"): e["ek"][k.upper()] = e["ek"].get(k.upper(), 0) + int(v)
         else: e[k] = e.get(k, 0) + int(v)
     return e
 
@@ -94,7 +95,7 @@ def isle(h, d, e):
     oylar = {h: n + (e.get("ek") or {}).get(h, 0) for h, n in oylar.items()}
     yollar = {s["sonraki"] for s in b["secenek"].values()}
     kararsiz = not any(oylar.values()) and not e.get("karar") and len(yollar) == 1   # kimse oy vermedi, iki yol da aynı bölüme çıkıyor
-    if len(set(oylar.values())) == 1 and not e.get("karar") and not kararsiz:
+    if list(oylar.values()).count(max(oylar.values())) > 1 and not e.get("karar") and not kararsiz:   # en çok oyu iki yol paylaşıyor
         raise SystemExit(f"Oylar eşit {oylar}. Karar verilmedi; süre uzatılsın ya da seçimi sen yap (--karar A).")
     kazanan = None if kararsiz else e.get("karar") or max(oylar, key=oylar.get)
     s = {"yazi": "KARAR ÇIKMADI", "etki": {}, "bayrak": None, "sonraki": yollar.pop()} if kararsiz else b["secenek"][kazanan]
