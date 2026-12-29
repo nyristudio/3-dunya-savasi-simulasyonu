@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       karar:
-        description: "Boş bırak: oylar karar verir. Eşitlikte A ya da B yaz."
+        description: "Boş bırak: oylar karar verir. Eşitlikte ya da hiç oy yoksa A, B (varsa C) yaz."
         default: ""
       ek:
         description: "YouTube ve TikTok sayıları. Örnek: A=12,B=7,begeni=340,takipci=25"
@@ -37,7 +37,7 @@ jobs:
           EK: ${{ github.event.inputs.ek }}
         run: |
           set -- isle "$RUNNER_TEMP/etkilesim.json"  # takipçi adları repoya yazılmaz
-          case "$KARAR" in A|B|a|b) set -- "$@" --karar "$KARAR";; esac
+          case "$KARAR" in A|B|C|a|b|c) set -- "$@" --karar "$KARAR";; esac
           if [ -n "$EK" ]; then set -- "$@" --ek "$EK"; fi
           python3 motor/karar.py "$@"
       - name: Kaydet
