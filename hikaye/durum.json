@@ -1,15 +1,16 @@
 {
- "bolum": "3A",
- "sira": 3,
+ "bolum": "4C",
+ "sira": 4,
  "gosterge": {
-  "ordu": 50,
-  "ekonomi": 40,
-  "diplomasi": 59,
-  "moral": 60
+  "ordu": 39,
+  "ekonomi": 36,
+  "diplomasi": 46,
+  "moral": 70
  },
- "asker": 4,
+ "asker": 5,
  "bayraklar": [
-  "kapi_acildi"
+  "kapi_acildi",
+  "kimseye_verilmedi"
  ],
  "gecmis": [
   {
@@ -48,6 +49,28 @@
     "diplomasi": 0
    },
    "zaman": "2026-12-26 16:08"
+  },
+  {
+   "bolum": "3A",
+   "ad": "AYNI YÜZ",
+   "karar": "C",
+   "yazi": "KİMSEYE",
+   "oylar": {
+    "A": 0,
+    "B": 0,
+    "C": 0
+   },
+   "etki": {
+    "moral": 12,
+    "diplomasi": -10,
+    "ordu": -4
+   },
+   "etkilesim_katkisi": {
+    "ordu": 2,
+    "ekonomi": 0,
+    "diplomasi": 0
+   },
+   "zaman": "2026-12-29 09:48"
   }
  ]
 }
